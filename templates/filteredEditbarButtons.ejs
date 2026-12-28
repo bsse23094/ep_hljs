@@ -1,0 +1,14 @@
+<li class="separator acl-write"></li>
+<li id="ep_hljs_li" class="acl-write">
+    <select id="ep_hljs_select"
+            data-ep-hljs-filtered
+            aria-label="<%= labels['ep_hljs.label'] %>"
+            data-l10n-id="ep_hljs.label"
+            data-l10n-aria-label="true">
+        <option value="auto" data-l10n-id="ep_hljs.auto"><%= labels['ep_hljs.auto'] %></option>
+        <option value="off" data-l10n-id="ep_hljs.off"><%= labels['ep_hljs.off'] %></option>
+        <% for (const id of languages) { %>
+        <option value="<%= id %>" data-l10n-id="ep_hljs.language.<%= id %>"><%= labels['ep_hljs.language.' + id] %></option>
+        <% } %>
+    </select>
+</li>

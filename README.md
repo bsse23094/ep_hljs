@@ -43,6 +43,31 @@ Optional admin overrides in `settings.json`:
 
 (`indent-size` defaults to `2`. Per-user and per-pad pickers are in the User Settings / Pad Settings panels — admins can enforce a value via this setting if desired.)
 
+To opt in to a smaller toolbar language picker, set `languages` in the same
+`ep_hljs` object:
+
+```json
+"ep_hljs": {
+  "indent-size": 4,
+  "languages": ["html", "css", "javascript"]
+}
+```
+
+Omitting `languages` keeps the default picker unchanged. An empty array
+shows only Auto-detect and Off, which are always available. The array accepts
+IDs from the default picker: `javascript`, `typescript`, `python`, `java`,
+`c`, `cpp`, `csharp`, `go`, `ruby`, `rust`, `php`, `bash`, `sql`,
+`json`, `yaml`, `xml`, `html`, `css`, `markdown`. Choices appear in
+configuration order, without duplicates. Unknown IDs are ignored with a
+server warning; an invalid non-array setting falls back to the default list
+with a warning. Reload the pad after the server applies a settings change.
+
+This setting filters the **picker**, not the highlight.js syntax registry or
+auto-detection. Existing pads using an omitted language keep their highlighting
+and exports unchanged; the picker indicates that current language as a disabled
+option until a listed mode is selected. It is not an access-control or
+language-enforcement setting.
+
 ## Browser support
 
 CSS Custom Highlights ships in:

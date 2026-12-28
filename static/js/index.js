@@ -3,6 +3,7 @@
 const syntaxRenderer = require('ep_hljs/static/js/syntaxRenderer');
 const codeIndent = require('ep_hljs/static/js/codeIndent');
 const themeBridge = require('ep_hljs/static/js/themeBridge');
+const languagePicker = require('ep_hljs/static/js/languagePicker');
 const socketio = require('ep_etherpad-lite/static/js/socketio');
 // Sub-path import keeps the client bundle clean.
 const {padToggle} = require('ep_plugin_helpers/pad-toggle');
@@ -53,7 +54,8 @@ const onLanguageChanged = (msg) => {
   const sel = document.getElementById('ep_hljs_select');
   if (sel) {
     const newVal = msg.autoDetect ? 'auto' : msg.language;
-    sel.value = newVal;
+    languagePicker.setValue(sel, newVal,
+        (key, args) => window.html10n && window.html10n.get(key, args));
     const $ = window.$;
     if ($ && $.fn && $.fn.niceSelect) $(sel).niceSelect('update');
   }
@@ -77,7 +79,8 @@ exports.postAceInit = async (hookName, context) => {
   // Reflect initial language in the dropdown without dispatching a change event.
   const sel = document.getElementById('ep_hljs_select');
   if (sel) {
-    sel.value = initial.autoDetect ? 'auto' : initial.language;
+    languagePicker.setValue(sel, initial.autoDetect ? 'auto' : initial.language,
+        (key, args) => window.html10n && window.html10n.get(key, args));
     const $ = window.$;
     if ($ && $.fn && $.fn.niceSelect) $(sel).niceSelect('update');
     const handler = () => {

@@ -1,6 +1,10 @@
 'use strict';
 
-const {template} = require('ep_plugin_helpers');
+const {template, logger} = require('ep_plugin_helpers');
+const pickerLanguages = require('./lib/pickerLanguages');
+const labels = require('./locales/en.json');
+const log = logger('ep_hljs');
+let configuredLanguages = null;
 
 const store = require('./lib/padLanguageStore');
 const renderer = require('./lib/exportRenderer');
@@ -32,6 +36,8 @@ const indentSelect = padSelect({
 });
 
 exports.loadSettings = async (hookName, args) => {
+  configuredLanguages = pickerLanguages.normalize(args.settings.ep_hljs?.languages,
+      (message) => log.warn(message));
   await highlightToggle.loadSettings(hookName, args);
   await indentSelect.loadSettings(hookName, args);
 };
@@ -97,8 +103,12 @@ exports.socketio = (hookName, {io}) => {
   });
 };
 
-exports.eejsBlock_editbarMenuLeft =
-    template('ep_hljs/templates/editbarButtons.ejs');
+const defaultPicker = template('ep_hljs/templates/editbarButtons.ejs');
+const filteredPicker = template('ep_hljs/templates/filteredEditbarButtons.ejs', {
+  vars: () => ({languages: configuredLanguages, labels}),
+});
+exports.eejsBlock_editbarMenuLeft = (hookName, args, cb) => (
+  configuredLanguages == null ? defaultPicker : filteredPicker)(hookName, args, cb);
 
 exports.getLineHTMLForExport = async (hookName, context) => {
   if (!context || typeof context.lineContent !== 'string') return;
